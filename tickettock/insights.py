@@ -125,7 +125,7 @@ def median_times(rows, desk, holidays, since, done_field):
 def team_load(s, desk, rows, since):
     """[(person, open now, solved in the period, average rating or None)], busiest first."""
     staff = s.scalars(select(User).where(User.desk_id == desk.id, User.role.in_(STAFF_ROLES),
-                                         User.is_active.is_(True)).order_by(User.name)).all()
+                                         User.is_active.is_(True), User.is_bot.is_(False)).order_by(User.name)).all()
     open_now = dict(s.execute(select(Ticket.assignee_id, func.count()).where(
         Ticket.desk_id == desk.id, Ticket.status.in_(ACTIVE), Ticket.assignee_id.is_not(None))
         .group_by(Ticket.assignee_id)).all())

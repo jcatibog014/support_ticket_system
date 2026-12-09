@@ -19,7 +19,7 @@ from sqlalchemy import select
 from werkzeug.datastructures import FileStorage
 from werkzeug.security import generate_password_hash
 
-from . import audit, closing, desks, hours, invites, photos, tick, tickets, tools, workflow
+from . import api, audit, closing, desks, hours, invites, photos, tick, tickets, tools, workflow
 from .dates import from_local, to_local
 from .models import (ADMIN, AGENT, CUSTOMER, LEAD, Article, ArticleVote, Category, SavedReply, SavedView, Ticket,
                      User)
@@ -378,6 +378,10 @@ def _after(s, desk, people, now):
         notice.read_at = notice.created_at + timedelta(hours=1)
     # A staff invite nobody has used yet (the link itself is thrown away: it is only an example).
     invites.create(s, desk, AGENT, people["sam"], now)
+    # Connections: Sam's key for Pen Pal. Made last, so the history stays in time order. Its token
+    # is thrown away: nobody can use a demo's key.
+    key, _ = api.create(s, desk, "Pen Pal", people["sam"], now)
+    key.last_used_at = now
     audit.log(s, desk.id, people["sam"], audit.INVITE_MADE, now, field="role", new=AGENT)
     busy = s.scalar(select(Ticket).where(Ticket.desk_id == desk.id, Ticket.subject == "Charged twice for November"))
     if busy is not None:

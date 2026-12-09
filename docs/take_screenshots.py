@@ -56,6 +56,7 @@ PAGES = [
     ("staff.png", "/admin/staff", "light", DESKTOP, "admin"),
     ("categories.png", "/admin/categories", "light", DESKTOP, "admin"),
     ("time-limits.png", "/admin/hours", "light", DESKTOP, "admin"),
+    ("connections.png", "/admin/connections", "light", DESKTOP, "admin"),
     ("settings.png", "/settings", "light", DESKTOP, "lead"),
     ("phone-queue.png", "/queue?tab=open", "light", PHONE, "agent"),
     ("phone-ticket.png", "{Export button does nothing}", "light", PHONE, "customer"),

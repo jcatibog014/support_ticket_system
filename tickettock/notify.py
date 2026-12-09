@@ -26,7 +26,7 @@ FILTERS = {"all": "All", "unread": "Unread"}
 
 def send(s, user, ticket, kind, actor, now, detail=""):
     """One Inbox notice (the caller commits). Returns it, or None if nobody should get it."""
-    if user is None or not user.is_active or (actor is not None and actor.id == user.id):
+    if user is None or not user.is_active or user.is_bot or (actor is not None and actor.id == user.id):
         return None
     if ticket is not None and not can.can_view_ticket(user, ticket):
         return None

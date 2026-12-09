@@ -480,6 +480,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .person-row.is-off { opacity: 0.7; }
 .invite-link { display: flex; gap: 0.5rem; }
 .invite-link input { font-family: var(--font-code); font-size: 0.8125rem; }
+.connections-note { margin: 0 0 0.875rem; max-width: 70rem; }
+.card + .connections-note { margin-top: 0.75rem; }
 
 .category-list { display: grid; gap: 0.5rem; }
 .category-row {

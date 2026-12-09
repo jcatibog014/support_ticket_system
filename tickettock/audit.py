@@ -46,6 +46,8 @@ REPLY_SAVED, REPLY_CHANGED, REPLY_REMOVED = "reply_saved", "reply_changed", "rep
 # Customer extras:
 RATED, ATTACHED = "rated", "attached"
 ARTICLE_ADDED, ARTICLE_CHANGED, ARTICLE_REMOVED = "article_added", "article_changed", "article_removed"
+# Other apps (api.py):
+API_KEY_MADE, API_KEY_REVOKED = "api_key_made", "api_key_revoked"
 
 LIMITS = {"actor_name": 80, "verb": 30, "field": 30, "old_value": 200, "new_value": 200, "note": 300}
 
@@ -122,7 +124,8 @@ GROUPS = {
     "help": ("Help Articles", (ARTICLE_ADDED, ARTICLE_CHANGED, ARTICLE_REMOVED)),
     "people": ("Staff and roles", (ROLE_CHANGED, SWITCHED_OFF, SWITCHED_ON, INVITE_MADE, INVITE_CANCELLED, JOINED)),
     "settings": ("Desk settings", (CATEGORY_ADDED, CATEGORY_CHANGED, HOURS_CHANGED, SLA_CHANGED, HOLIDAY_ADDED,
-                                   HOLIDAY_REMOVED, REPLY_SAVED, REPLY_CHANGED, REPLY_REMOVED)),
+                                   HOLIDAY_REMOVED, REPLY_SAVED, REPLY_CHANGED, REPLY_REMOVED, API_KEY_MADE,
+                                   API_KEY_REVOKED)),
 }
 PAGE_SIZE = 50
 

@@ -23,7 +23,7 @@
   {%- elif event.verb == 'category' -%}
     {{ who }} {% if event.new_value %}put it{{ on }} in {{ event.new_value }}{% if event.old_value %} (it was {{ event.old_value }}){% endif %}{% else %}took the category off{{ on }}{% endif %}
   {%- elif event.verb == 'replied' -%}
-    {{ who }} replied{{ on }}
+    {{ who }} replied{{ on }}{% if event.note %} ({{ event.note }}){% endif %}
   {%- elif event.verb == 'noted' -%}
     {{ who }} added an internal note{{ on }}
   {%- elif event.verb == 'role_changed' -%}
@@ -32,6 +32,10 @@
     {{ who }} deactivated the account of {{ event.note }}
   {%- elif event.verb == 'switched_on' -%}
     {{ who }} reactivated the account of {{ event.note }}
+  {%- elif event.verb == 'api_key_made' -%}
+    {{ who }} made the API key {{ event.new_value }}
+  {%- elif event.verb == 'api_key_revoked' -%}
+    {{ who }} turned off the API key {{ event.old_value }}
   {%- elif event.verb == 'invite_made' -%}
     {{ who }} made an invite link for {{ A_ROLE.get(event.new_value, event.new_value) }}
   {%- elif event.verb == 'invite_cancelled' -%}
