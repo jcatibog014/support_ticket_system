@@ -162,6 +162,11 @@ def can_export_audit_log(user):
 
 # ---------- Time limits (SLA) ----------
 
+def can_manage_connections(user):
+    """API keys for another app (Pen Pal): a key reads every ticket and replies as the team."""
+    return is_admin(user)
+
+
 def can_manage_hours(user):
     """Working hours, time limits and holidays."""
     return is_admin(user)

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field %}
+{% from "_icons.html" import icon %}
+{% block title %}Connections - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Connections</h1>
+    </div>
+  </div>
+
+  {% if new_key %}
+    <div class="card section-gap">
+      <h2 class="card-title">New API Key</h2>
+      <div class="invite-link">
+        <label class="visually-hidden" for="new-key">API key</label>
+        <input type="text" id="new-key" value="{{ new_key }}" readonly>
+        <button class="button button-quiet" type="button" data-copy="new-key" hidden>Copy</button>
+      </div>
+      <p class="card-note">Paste it into the other app now. It is shown only once; if you lose it, make a new key.</p>
+    </div>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head"><h2>API Keys</h2></div>
+    <p class="muted connections-note">An app with a key (such as Pen Pal, which drafts replies for a person to approve) can read
+      this desk's tickets and what the customer sees, and post replies. Internal notes stay here.
+      Its replies are written by its own account, named after the key, and the history says who approved each one.</p>
+    {% if keys %}
+      <ul class="people-list">
+        {% for key in keys %}
+          <li class="person-row{% if key.revoked_at %} is-off{% endif %}">
+            <span class="person-name"><strong>{{ key.name }}</strong>
+              <small><code>{{ key.hint }}&hellip;</code> &middot; made {{ key.created_at|ago }}{% if key.created_by %} by {{ key.created_by.name }}{% endif %}
+                &middot; {% if key.last_used_at %}last used {{ key.last_used_at|ago }}{% else %}not used yet{% endif %}</small></span>
+            {% if key.revoked_at %}
+              <span class="badge badge-off">Turned off</span>
+            {% else %}
+              <form method="post" action="{{ url_for('admin.revoke_key', key_id=key.id) }}"
+                    data-confirm="Turn off the key {{ key.name }}? The app using it stops working at once.">
+                {{ csrf() }}
+                <button class="button button-small button-danger" type="submit">Turn off</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-note">No API keys yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Make a Key</h2></div>
+    <div class="card">
+      <form method="post" action="{{ url_for('admin.make_key') }}" class="stack">
+        {{ csrf() }}
+        {{ field('name', 'Name', 'Pen Pal', hint='The app that will use it. Its replies show this name.', attrs='required maxlength="60"') }}
+        <div class="form-actions"><button class="button" type="submit">{{ icon('link') }} Make API key</button></div>
+      </form>
+    </div>
+    <p class="muted connections-note">In the other app, use the address <code>{{ api_url }}</code> and the key.</p>
+  </section>
+{% endblock %}

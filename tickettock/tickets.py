@@ -70,7 +70,7 @@ def messages_for(s, user, ticket):
 def staff_on(s, desk):
     """People a ticket can be given to: active staff."""
     return s.scalars(select(User).where(User.desk_id == desk.id, User.role.in_(STAFF_ROLES),
-                                        User.is_active.is_(True)).order_by(User.name)).all()
+                                        User.is_active.is_(True), User.is_bot.is_(False)).order_by(User.name)).all()
 
 
 # ---------- Making a ticket ----------
@@ -117,7 +117,7 @@ def create(s, customer, subject, description, now, category=None, priority="norm
 def auto_assign(s, ticket, category, now):
     """Round-robin: give the ticket to the next active Agent after the one who got the
     last ticket in this category (by id, starting again at the first). Ticket Tock does it."""
-    agents = s.scalars(select(User).where(User.desk_id == ticket.desk_id, User.role == AGENT,
+    agents = s.scalars(select(User).where(User.desk_id == ticket.desk_id, User.role == AGENT, User.is_bot.is_(False),
                                           User.is_active.is_(True)).order_by(User.id)).all()
     if not agents:
         return None
@@ -132,7 +132,7 @@ def auto_assign(s, ticket, category, now):
 
 # ---------- Replies ----------
 
-def reply(s, ticket, author, body, now, internal=False):
+def reply(s, ticket, author, body, now, internal=False, note=""):
     """Add a reply (or an internal note) and do what it means for the ticket:
 
     - the team's first public reply is the "first response", and opens a New ticket;
@@ -147,7 +147,7 @@ def reply(s, ticket, author, body, now, internal=False):
         audit.log(s, ticket.desk_id, author, audit.NOTED, now, ticket=ticket, internal=True)
         workflow.touch(s, ticket, now)
         return message
-    audit.log(s, ticket.desk_id, author, audit.REPLIED, now, ticket=ticket)
+    audit.log(s, ticket.desk_id, author, audit.REPLIED, now, ticket=ticket, note=note)
     if can.is_staff(author):
         workflow.touch(s, ticket, now, **({"first_response_at": now} if ticket.first_response_at is None else {}))
         if ticket.escalated_at is not None and ticket.escalation_reason == sla.FIRST_REPLY_LATE:

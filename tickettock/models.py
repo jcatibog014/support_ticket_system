@@ -27,6 +27,7 @@ from datetime import date, datetime
 
 from sqlalchemy import (Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, LargeBinary, String, Text,
                         UniqueConstraint)
+from sqlalchemy import false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .dates import utcnow
@@ -113,6 +114,9 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     # Also send Inbox notices by email (Settings). Only when the site has email set up.
     email_updates: Mapped[bool] = mapped_column(Boolean, default=True)
+    # An account another app writes with (an API key's, api.py): never a person. It has
+    # no password anyone knows, and staff lists, round-robin and notices leave it out.
+    is_bot: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     desk: Mapped[Desk] = relationship()
@@ -447,3 +451,25 @@ class Notification(Base):
 
     user: Mapped[User] = relationship()
     ticket: Mapped[Ticket | None] = relationship()
+
+
+class ApiKey(Base):
+    """A key another app (Pen Pal) uses to read this desk's tickets and post replies
+    (api.py). Only its sha256 is stored: the key itself is shown once, when it is made.
+    Its replies are written by its own bot account (`user`), named after the key."""
+    __tablename__ = "api_keys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    desk_id: Mapped[int] = mapped_column(ForeignKey("desks.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    # The key's first characters ("tt_Ab3d..."), so an Admin can tell keys apart.
+    hint: Mapped[str] = mapped_column(String(12))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    created_by: Mapped[User | None] = relationship(foreign_keys=[created_by_id])

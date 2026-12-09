@@ -150,6 +150,20 @@ so the 7, 30 and 90 days each show different numbers.
 |---|---|
 | ![Insights](docs/screenshots/insights.png) | ![Insights in dark mode](docs/screenshots/insights-dark.png) |
 
+### Connections (for Pen Pal)
+
+[Pen Pal](https://github.com/jcatibog014/AI_customer_support_assistant) is an AI assistant that drafts replies for a person to approve.
+It can work on Ticket Tock's tickets. An Admin makes an **API key** in **Connections** and pastes it into Pen Pal.
+
+- With the key, Pen Pal reads the open tickets and what the customer sees. Internal notes stay in Ticket Tock.
+- When a person approves a draft in Pen Pal, the reply comes here, written by "Pen Pal".
+  The history says who approved it: "Pen Pal replied (approved by Rina Cruz in Pen Pal)".
+- The key is shown only once. Only its fingerprint (a hash) is saved. **Turn off** stops it at once.
+
+| Connections |
+|---|
+| ![Connections](docs/screenshots/connections.png) |
+
 ### Categories, Phone and App
 
 - Admins keep the list of **categories**, and can turn on round-robin for each one.

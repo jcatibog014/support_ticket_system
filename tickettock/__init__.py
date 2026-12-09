@@ -76,6 +76,7 @@ def create_app(test_config=None):
     from . import auth, db, formatting, insights, render, tick
     from .views import admin, audit as audit_views, help as help_views, inbox, main, tickets, tools as tool_views
     from .views import insights as insight_views
+    from .views import api as api_views
 
     db.init_app(app)
     auth.init_app(app)
@@ -83,11 +84,13 @@ def create_app(test_config=None):
     render.init_app(app)
     insights.init_app(app)
     # auth comes first: its before_request (load_user) must run before the others'.
-    for blueprint in (auth.bp, main.bp, tickets.bp, inbox.bp, audit_views.bp, admin.bp, tick.bp, tool_views.bp, help_views.bp, insight_views.bp):
+    for blueprint in (auth.bp, main.bp, tickets.bp, inbox.bp, audit_views.bp, admin.bp, tick.bp, tool_views.bp,
+                      help_views.bp, insight_views.bp, api_views.bp):
         app.register_blueprint(blueprint)
 
     audit_views.init_app(app)
     tick.init_app(app)
+    api_views.init_app(app)
     app.jinja_env.globals["APP_NAME"] = APP_NAME
     from .models import A_ROLE, PRIORITY_NAMES, ROLE_NAMES, STATUS_NAMES
     app.jinja_env.globals.update(STATUS_NAMES=STATUS_NAMES, PRIORITY_NAMES=PRIORITY_NAMES, ROLE_NAMES=ROLE_NAMES,

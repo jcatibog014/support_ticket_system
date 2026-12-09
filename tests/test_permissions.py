@@ -27,6 +27,7 @@ DESK_TABLE = [
     (can.can_manage_staff,             [False,  False, False, True]),
     (can.can_manage_categories,        [False,  False, False, True]),
     (can.can_manage_hours,             [False,  False, False, True]),
+    (can.can_manage_connections,       [False,  False, False, True]),
     (can.can_view_audit_log,           [False,  False, True,  True]),
     (can.can_export_audit_log,         [False,  False, False, True]),
     (can.can_use_saved_replies,        [False,  True,  True,  True]),

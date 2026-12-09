@@ -43,7 +43,7 @@ def escalate(s, ticket, now, reason, actor=None):
         return False
     audit.log(s, ticket.desk_id, actor, audit.ESCALATED, now, ticket=ticket, note=reason, internal=True)
     leads = s.scalars(select(User).where(User.desk_id == ticket.desk_id, User.role.in_(STAFF_ROLES),
-                                         User.is_active.is_(True))).all()
+                                         User.is_active.is_(True), User.is_bot.is_(False))).all()
     for person in leads:
         if RANK[person.role] >= RANK[LEAD] or person.id == ticket.assignee_id:
             notify.send(s, person, ticket, "escalated", actor, now, reason)

@@ -1,20 +1,22 @@
-"""The Admin's pages: Staff (people, roles, invite links), Categories, and Time Limits
-(working hours, the SLA limits per priority, holidays).
+"""The Admin's pages: Staff (people, roles, invite links), Categories, Time Limits
+(working hours, the SLA limits per priority, holidays), and Connections (API keys
+for another app, such as Pen Pal).
 
 Every view asks permissions.py first. A page someone may not open is 403:
 everyone knows the Admin pages exist, so there is nothing to hide with a 404.
 """
 from datetime import date
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import audit, db, desks, hours, invites, sla
+from .. import api, audit, db, desks, hours, invites, sla
 from .. import permissions as can
 from ..auth import login_required, not_for_demo, require
 from ..dates import today, utcnow
-from ..models import (A_ROLE, PRIORITIES, PRIORITY_NAMES, ROLE_NAMES, STAFF_ROLES, Category, Holiday, Invite, SlaRule,
+from ..models import (A_ROLE, PRIORITIES, PRIORITY_NAMES, ROLE_NAMES, STAFF_ROLES, ApiKey, Category, Holiday,
+                      Invite, SlaRule,
                       User)
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -24,7 +26,7 @@ CATEGORY_DESCRIPTION_MAX = 200
 
 
 def _staff(s):
-    return s.scalars(select(User).where(User.desk_id == g.desk.id, User.role.in_(STAFF_ROLES))
+    return s.scalars(select(User).where(User.desk_id == g.desk.id, User.role.in_(STAFF_ROLES), User.is_bot.is_(False))
                      .order_by(User.is_active.desc(), User.name)).all()
 
 
@@ -334,3 +336,48 @@ def remove_holiday(holiday_id):
     s.commit()
     flash(f"Removed {holiday.name}.")
     return redirect(url_for("admin.time_limits"))
+
+
+# ---------- Connections (API keys) ----------
+
+@bp.get("/connections")
+@login_required
+def connections():
+    require(can.can_manage_connections(g.user), "Only an Admin can manage connections.")
+    s = db.session()
+    # A new key is shown once, on the page right after it is made (kept in the
+    # signed session cookie for that one page, never in the address).
+    new_key = session.pop("new_api_key", None)
+    return render_template("admin/connections.html", keys=api.keys(s, g.desk), new_key=new_key,
+                           api_url=url_for("api.list_tickets", _external=True).rsplit("/", 1)[0])
+
+
+@bp.post("/connections")
+@login_required
+def make_key():
+    require(can.can_manage_connections(g.user), "Only an Admin can make API keys.")
+    not_for_demo("The demo can't make API keys. Sign up to run your own desk.")
+    name = " ".join(request.form.get("name", "").split())
+    problem = api.name_problem(name)
+    if problem:
+        flash(problem, "error")
+        return redirect(url_for("admin.connections"))
+    s = db.session()
+    _, token = api.create(s, g.desk, name, g.user, utcnow())
+    s.commit()
+    session["new_api_key"] = token
+    flash(f"Made the API key {name}. Copy it now: it is shown only once.")
+    return redirect(url_for("admin.connections"))
+
+
+@bp.post("/connections/<int:key_id>/revoke")
+@login_required
+def revoke_key(key_id):
+    require(can.can_manage_connections(g.user), "Only an Admin can turn off API keys.")
+    not_for_demo("The demo can't change API keys. Sign up to run your own desk.")
+    s = db.session()
+    key = desks.get_in_desk(s, ApiKey, key_id, g.desk)
+    api.revoke(s, key, g.user, utcnow())
+    s.commit()
+    flash(f"The API key {key.name} no longer works.")
+    return redirect(url_for("admin.connections"))
